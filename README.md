@@ -42,9 +42,11 @@ Cart-to-purchase conversion rose from 50% to 75% over two years. The 30% abandon
 
 **Channel mix is not the problem.**
 
-Email brings 45% of traffic, Adwords 30%, the rest smaller. But every channel converts within half a point of 54%.
+Email brings 45% of traffic, Adwords 30%, the rest smaller. But every channel converts within one point of the others, between 52.9% and 53.6%.
 
-The gaps between them looked like something, so I tested rather than assumed: a two-proportion z-test returned **z = 0.98**, not significant. I left the differences out of the report.
+The gaps looked like something, so I tested rather than assumed. A two-proportion z-test across **all ten pairs** of channels: the largest came back at **z = 1.28**, against a 1.96 threshold. None of them hold, so I left the differences out of the report.
+
+Testing every pair rather than one matters here. Ten tests at 5% each would produce a false positive roughly 40% of the time, so if any pair had crossed 1.96 it would have needed a Bonferroni correction before being believed. Nothing did.
 
 Worth flagging: five channels converting that closely is itself suspicious. Real channels differ — warm email lists don't behave like cold display traffic. This is most likely the synthetic generator not modelling channel differences at all. The method stands; the conclusion is about the dataset.
 
@@ -100,13 +102,20 @@ The corrected finding came out stronger than the wrong one.
 
 ```
 sql/
-  retention_cohorts.sql     cohort retention, with the incomplete-month guard
-  funnel.sql                product views → carts → purchases
-  channels.sql              traffic share and conversion by source
-  checkout_trend.sql        monthly cart-to-purchase rate
-  kpis.sql                  AOV, abandoned carts, recovery value
+  funnel.sql                       product views → carts → purchases
+  channels.sql                     traffic share and conversion by source
+  channel_significance_test.sql    two-proportion z-test across all ten channel pairs
+  checkout_trend.sql               monthly cart-to-purchase rate
+  kpis.sql                         AOV, abandoned carts, recovery value
+  retention_cohorts.sql            cohort retention, with the incomplete-month guard
 README.md
 ```
+
+## A note on dates
+
+Every query uses a rolling window — "the last 365 days from today", "the last 12 months". Run them on a different day and the numbers shift slightly as days enter and leave the window.
+
+The figures above and in the dashboard are a snapshot taken on **9 December 2026**. Re-running the SQL will give close but not identical results, which is expected rather than a discrepancy.
 
 ## Tools
 
